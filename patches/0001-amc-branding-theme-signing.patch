@@ -1,0 +1,99 @@
+diff --git a/ZalithLauncher/build.gradle.kts b/ZalithLauncher/build.gradle.kts
+index b4dbdb4..56a433a 100644
+--- a/ZalithLauncher/build.gradle.kts
++++ b/ZalithLauncher/build.gradle.kts
+@@ -233,8 +233,7 @@ android {
+     }
+ 
+     defaultConfig {
+-        applicationId = zalithPackageName
+-        applicationIdSuffix = ".v2"
++        applicationId = "com.amc.launcher.mobile"
+         minSdk = 26
+         targetSdk = 34
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+@@ -247,7 +246,8 @@ android {
+         release {
+             isMinifyEnabled = true
+             isShrinkResources = true
+-            signingConfig = signingConfigs.getByName("releaseBuild")
++            // AMC fork: no private release keystore password -> sign with the bundled key so the APK installs
++            signingConfig = signingConfigs.getByName(if (System.getenv("STORE_PASSWORD").isNullOrBlank()) "debugBuild" else "releaseBuild")
+             proguardFiles(
+                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                 "proguard-rules.pro"
+diff --git a/ZalithLauncher/gradle.properties b/ZalithLauncher/gradle.properties
+index 70b4b5e..344a8ca 100644
+--- a/ZalithLauncher/gradle.properties
++++ b/ZalithLauncher/gradle.properties
+@@ -1,8 +1,8 @@
+ # launcher name & url
+-launcher_name=ZalithLauncher
+-launcher_app_name=Zalith Launcher
+-launcher_short_name=ZL2
+-url_home=https://github.com/ZalithLauncher/ZalithLauncher2
++launcher_name=AMCLauncher
++launcher_app_name=AMC Launcher
++launcher_short_name=AMC
++url_home=https://github.com/iHaivq/AMClauncher
+ 
+ # your OAuth client id
+ #oauth_client_id=xxx
+@@ -16,11 +16,11 @@ default_key_password=sfv72ghSSNQaadf99-Q69!2
+ 
+ # launcher version
+ launcher_version_code=200053
+-launcher_version_name=2.9.3
++launcher_version_name=1.0.3-mobile.1
+ 
+ # 协议文件私有库固定 commit
+ # 更新协议文本后，与本模块 legal-docs.sha256 校验清单一并更新
+-legal_docs_ref=15fb8ffeafca1ab73a5ab346c89321ce2d6d6932
++legal_docs_ref=
+ 
+ # 本地调试指向私有协议库的本地克隆
+ #legal_docs_local_dir=../legal-docs
+\ No newline at end of file
+diff --git a/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/setting/LauncherSettings.kt b/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/setting/LauncherSettings.kt
+index ddc29df..2ca24eb 100644
+--- a/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/setting/LauncherSettings.kt
++++ b/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/setting/LauncherSettings.kt
+@@ -36,14 +36,13 @@ object LauncherSettings : SettingsRegistry() {
+      */
+     val launcherColorTheme = enumSetting(
+         "launcherColorTheme",
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ColorThemeType.DYNAMIC
+-        else ColorThemeType.EMBERMIRE
++        ColorThemeType.CUSTOM //AMC: Obsidian & Gold by default
+     )
+ 
+     /**
+      * 自定义颜色主题色
+      */
+-    val launcherCustomColor = intSetting("launcherCustomColor", Color.Blue.toArgb())
++    val launcherCustomColor = intSetting("launcherCustomColor", Color(0xFFE5B52F).toArgb())
+ 
+     /**
+      * 自定义颜色配色风格
+@@ -53,7 +52,7 @@ object LauncherSettings : SettingsRegistry() {
+     /**
+      * 启动器UI深色主题
+      */
+-    val launcherDarkMode = enumSetting("launcherDarkMode", DarkMode.FollowSystem)
++    val launcherDarkMode = enumSetting("launcherDarkMode", DarkMode.Enable)
+ 
+     /**
+      * 启动器语言
+diff --git a/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/main/MainScreen.kt b/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/main/MainScreen.kt
+index 713edfc..6849d83 100644
+--- a/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/main/MainScreen.kt
++++ b/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/main/MainScreen.kt
+@@ -343,7 +343,7 @@ private fun <E: TitledNavKey> TopBar(
+                 if (parent == null) {
+                     if (festivals.isEmpty()) {
+                         Text(
+-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
++                            text = "AMC Launcher (Unofficial Mod)",
+                             style = style,
+                             softWrap = softWarp,
+                             maxLines = maxLines
